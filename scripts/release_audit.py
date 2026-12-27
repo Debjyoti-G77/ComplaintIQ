@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ".github/release-files.txt"
 PUBLIC_AGGREGATE = "public-data/aggregate.json"
 PUBLIC_SHA256 = "40078113ee06224287e73572ea3b20efac208802c891b0f037dc84e9188d5499"
+# Reviewed captures only. A changed image requires a fresh disclosure review and digest.
+REVIEWED_PNG = {
+    "docs/images/public-analytics.png": "3a6b77a3ab6d6f37cad79835253e1e0ce97a766d1ab0adddd1c52df54011d83e",
+    "docs/images/local-classifier.png": "b132a51609d5ccc32ae9c7bc200466d23ee9b902cd84806c4ed908f3754d7d29",
+    "docs/images/local-assistant.png": "9e431a4c2fc8b7cb29917c11ac916f775f71dfbc6eed00497cff768805600a85",
+}
 ROOT_FILES = {"README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "Dockerfile", ".dockerignore", ".gitignore", ".gitattributes"}
 AREAS = {"complaintiq": {".py", ".html", ".js", ".css"}, "tests": {".py"}, "scripts": {".py"},
          "sql": {".sql"}, "docs": {".md", ".json"}, ".github": {".yml", ".yaml"}}
@@ -23,7 +29,7 @@ PROJECT_IDENTIFIER = re.compile(rb"\b[a-z]+-set-[0-9]{6}\b")
 
 
 def allowed(relative):
-    if relative.as_posix() in {INVENTORY, PUBLIC_AGGREGATE}:
+    if relative.as_posix() in {INVENTORY, PUBLIC_AGGREGATE} or relative.as_posix() in REVIEWED_PNG:
         return True
     parts = relative.parts
     if len(parts) == 1:
@@ -71,7 +77,13 @@ def main():
         ):
             print(f"Blocked unapproved aggregate digest: {relative}")
             errors += 1
-        if len(data) > 1_000_000 or b"\0" in data or any(pattern.search(data) for pattern in SECRETS):
+        image_digest = REVIEWED_PNG.get(relative.as_posix())
+        if image_digest is not None and (
+            not data.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(data).hexdigest() != image_digest
+        ):
+            print(f"Blocked unapproved screenshot digest or format: {relative}")
+            errors += 1
+        if len(data) > 1_000_000 or (image_digest is None and b"\0" in data) or any(pattern.search(data) for pattern in SECRETS):
             print(f"Blocked possible binary, secret or oversized file: {relative}")
             errors += 1
         if MACHINE_PATH.search(data) or PROJECT_IDENTIFIER.search(data):

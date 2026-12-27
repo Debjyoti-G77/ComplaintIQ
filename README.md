@@ -1,8 +1,20 @@
 # ComplaintIQ
 
-[Live public demo](https://complaintiq-ro57.onrender.com/) · [Technical Evidence](https://complaintiq-ro57.onrender.com/#evidence) · [GitHub source](https://github.com/Debjyoti-G77/ComplaintIQ)
+An end-to-end consumer complaint intelligence platform for analytics, calibrated NLP routing, and local agentic AI.
 
-Render Free sleeps during inactivity. If the service is asleep, allow approximately 50 seconds or more for the first request. The demo serves a fixed historical aggregate. Classification and the Qwen3 assistant run separately in the full local profile. [Render Free limits](https://render.com/docs/free)
+**[Live public demo](https://complaintiq-ro57.onrender.com/) · [Technical Evidence](https://complaintiq-ro57.onrender.com/#evidence) · [Visual walkthrough](docs/visual-walkthrough.md) · [Run locally](#try-it-from-source)**
+
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-007F73) ![LangGraph](https://img.shields.io/badge/Agent-LangGraph-20333D) ![Docker](https://img.shields.io/badge/Container-Docker-1465A9)
+
+| CFPB analytics snapshot | July routing holdout | Public image in Linux CI |
+| --- | --- | --- |
+| **1,912,770** complaints | **72.04%** macro-F1 and **81.02%** accuracy on 9,250 eligible narratives | **101 tests passed**, 15 skipped · **56.14 MiB** peak |
+
+**Render Free cold start.** After inactivity, the first request can take approximately 50 seconds or more. The hosted demo serves approved aggregates. Classification and the Qwen3 assistant run only in the full local profile. [Render Free limits](https://render.com/docs/free)
+
+![Live ComplaintIQ overview showing complaint count, response timeliness, missing states, monthly volume and product distribution](docs/images/public-analytics.png)
+
+## Business problem
 
 Complaint operations teams need to distinguish changes in reported volume, response timeliness and data quality before deciding where to investigate. ComplaintIQ makes those measures explorable, benchmarks complaint routing with a human-review policy, and provides a local assistant that maps supported questions to read-only analytical tools.
 

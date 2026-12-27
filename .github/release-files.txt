@@ -55,6 +55,9 @@ docs/data-sources.md
 docs/final-ml-benchmark.md
 docs/frontend.md
 docs/gcp-warehouse.md
+docs/images/local-assistant.png
+docs/images/local-classifier.png
+docs/images/public-analytics.png
 docs/mcp.md
 docs/mcp-client.example.json
 docs/ml-dataset.md
@@ -63,6 +66,7 @@ docs/release.md
 docs/render.md
 docs/sandbox-snapshot.md
 docs/transformer-benchmark.md
+docs/visual-walkthrough.md
 LICENSE
 public-data/aggregate.json
 README.md
