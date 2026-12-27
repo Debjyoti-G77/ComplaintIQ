@@ -1,0 +1,9 @@
+-r requirements-serve.txt
+httpx==0.29.0
+langchain-core==1.9.6
+langgraph==1.0.5
+langgraph-checkpoint==3.0.1
+langgraph-prebuilt==1.0.13
+langgraph-sdk==0.3.15
+langsmith==0.18.3
+packaging==25.0

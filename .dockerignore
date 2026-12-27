@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!requirements-public.txt
+!requirements-serve.txt
+!complaintiq/
+!complaintiq/*.py
+!complaintiq/web/
+!complaintiq/web/index.html
+!complaintiq/web/assets/
+!complaintiq/web/assets/*.js
+!complaintiq/web/assets/*.css
+!sql/
+!sql/analytics/
+!sql/analytics/*.sql

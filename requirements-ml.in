@@ -1,0 +1,6 @@
+scikit-learn==1.7.2
+mlflow-skinny==3.8.2
+SQLAlchemy==2.0.44
+alembic==1.17.2
+joblib==1.5.2
+threadpoolctl==3.6.0

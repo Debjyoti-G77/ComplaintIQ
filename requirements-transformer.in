@@ -1,0 +1,5 @@
+-r requirements-ml.lock.txt
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.8.0+cu128
+transformers==4.57.3
+safetensors==0.7.0

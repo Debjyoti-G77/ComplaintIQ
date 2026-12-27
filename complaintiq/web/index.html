@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102839">
+  <title>ComplaintIQ · Consumer complaint intelligence</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Complaint<span class="brand-iq">IQ</span><small>Consumer intelligence</small></span></a>
+  <nav aria-label="Workspace pages">
+    <a href="#overview" aria-current="page"><span aria-hidden="true">◫</span> Overview</a>
+    <a href="#classifier"><span aria-hidden="true">◇</span> Classifier</a>
+    <a href="#assistant"><span aria-hidden="true">✦</span> Assistant</a>
+    <a href="#evidence"><span aria-hidden="true">▤</span> Evidence</a>
+  </nav>
+  <div class="sidebar-foot"><span class="status-dot"></span> Local workspace</div>
+</aside>
+<div class="shell">
+  <header class="topbar"><div class="crumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div><a href="/docs">API documentation <span aria-hidden="true">↗</span></a></header>
+  <main id="main" tabindex="-1">
+    <section id="overview" class="page">
+      <div class="page-head"><div><h1>Complaint overview</h1><p>Explore consumer complaint volumes and response performance.</p></div><div class="snapshot"><span class="status-dot"></span><div><strong id="snapshot-label">CFPB historical snapshot</strong><small id="coverage">Loading dataset coverage</small></div></div></div>
+      <form id="filters" class="panel filters">
+        <label>From<input type="date" name="start" required></label><label>Through<input type="date" name="through" required></label>
+        <label>Product<select name="product"><option value="">All products</option></select></label>
+        <label>State<select name="state"><option value="">All states</option></select></label>
+        <label>Channel<select name="submission_channel"><option value="">All channels</option></select></label>
+        <div class="filter-actions"><button type="submit" class="primary">Apply</button><button type="button" class="quiet" id="reset">Reset</button></div>
+      </form>
+      <p id="analytics-status" class="notice" role="status" hidden></p>
+      <p id="public-scope" class="fine-print" hidden>Public snapshot: monthly trends and full-period breakdowns. Filters and daily trends are available in the full local profile.</p>
+      <p id="demo-scope" class="notice" hidden>Walkthrough with invented records. The Evidence page describes separate historical experiments.</p>
+      <div id="analytics-results" aria-busy="true">
+        <div class="kpis" aria-label="Key metrics">
+          <article class="panel stat"><span>Total complaints</span><strong id="stat-count">—</strong><small id="stat-period">Selected receipt dates</small></article>
+          <article class="panel stat teal"><span>Timely response rate</span><strong id="stat-timely">—</strong><small>Among known response statuses</small></article>
+          <article class="panel stat amber"><span>Untimely responses</span><strong id="stat-untimely">—</strong><small id="stat-unknown">Unknown statuses reported separately</small></article>
+          <article class="panel stat"><span>Missing state</span><strong id="stat-state">—</strong><small>Records without a mapped state</small></article>
+        </div>
+        <div class="visual-grid">
+          <article class="panel chart-panel"><div class="panel-head"><div><h2>Complaint volume</h2><p>By receipt date</p></div><div class="segments" aria-label="Trend period"><button type="button" id="monthly" aria-pressed="true">Monthly</button><button type="button" id="daily" aria-pressed="false">Daily</button></div></div>
+            <div class="plot"><canvas id="chart" aria-hidden="true"></canvas><p id="chart-empty" hidden>No trend data in this selection.</p></div>
+            <details><summary>View trend data</summary><div id="trend-table" class="scroll"></div></details>
+          </article>
+          <article class="panel chart-panel"><div class="panel-head"><div><h2>Product distribution</h2><p>Volume and share of selected complaints</p></div></div><div id="product-chart"></div><button id="scale-product" type="button" class="link-button" aria-pressed="false" hidden>Compare smaller categories</button><details><summary>View all product data</summary><div id="product-table" class="scroll"></div></details></article>
+          <article class="panel chart-panel"><div class="panel-head"><div><h2 id="state-heading">Complaints by state</h2><p id="state-description">Highest volumes in the selected scope</p></div></div><div id="state-chart"></div><details><summary id="state-summary">View all state data</summary><div id="state-table" class="scroll"></div></details></article>
+          <article class="panel chart-panel"><div class="panel-head"><div><h2>Submission channels</h2><p>How complaints were submitted</p></div></div><div id="channel-chart"></div><details><summary>View all channel data</summary><div id="channel-table" class="scroll"></div></details></article>
+        </div>
+      </div>
+      <p class="fine-print">CFPB complaint records are not a representative sample. Volumes are not population-adjusted.</p>
+    </section>
+    <section id="classifier" class="page" hidden>
+      <div class="page-head"><div><h1>Complaint classifier</h1><p>Route complaint text to a financial product category.</p></div></div>
+      <div class="workbench"><form id="classify-form" class="panel workspace-panel"><h2>Complaint text</h2><p id="privacy">Use synthetic or de-identified text. Leave out names, account numbers and other confidential information.</p><label class="sr-only" for="narrative">Complaint narrative</label><textarea id="narrative" maxlength="12000" rows="9" aria-describedby="privacy" placeholder="Describe the financial product and what happened…" required></textarea><div class="inline between"><span id="character-count">0 / 12,000 characters</span><button class="quiet" type="button" id="clear-text">Clear</button></div><div class="examples" aria-label="Synthetic examples"><button type="button" class="chip" data-example="card">Duplicate card charge</button><button type="button" class="chip" data-example="credit">Credit report error</button><button type="button" class="chip" data-example="mortgage">Mortgage servicing</button></div><button type="submit" class="primary">Classify complaint</button><p id="classify-status" role="status" class="notice" hidden></p></form>
+      <article class="panel workspace-panel result"><h2>Routing result</h2><div id="classification" aria-live="polite"><p class="placeholder">Submit a complaint to see its predicted category and review recommendation.</p></div><p class="fine-print">Calibrated confidence estimates how likely the predicted category is correct for comparable inputs. Review decisions come from the frozen routing policy.</p></article></div>
+    </section>
+    <section id="assistant" class="page" hidden>
+      <div class="page-head"><div><h1>Analytics assistant</h1><p>Ask a question about the snapshot or how ComplaintIQ measures it.</p></div><span class="snapshot" id="assistant-availability">Checking local configuration</span></div>
+      <div class="workbench assistant-layout"><form id="assistant-form" class="panel workspace-panel"><h2>Your question</h2><label class="sr-only" for="question">Analytics question</label><textarea id="question" maxlength="1000" rows="4" required placeholder="Ask about complaint trends, product groups or missing values…"></textarea><div class="examples" aria-label="Example questions"><button type="button" class="chip" data-question="Compare June and July 2026 monthly complaint volumes.">Compare June and July</button><button type="button" class="chip" data-question="Show the top three products by complaint volume in July 2026.">Top products in July</button><button type="button" class="chip" data-question="For July 2026, how many records are missing states? Also explain whether complaint counts represent population-adjusted rates.">Missing states and limitations</button></div><button class="primary" type="submit">Ask assistant</button><p id="assistant-status" role="status" class="notice" hidden></p></form>
+      <article class="panel workspace-panel result"><h2>Grounded answer</h2><div id="assistant-answer" aria-live="polite"><p class="placeholder">Verified metrics, documentation sources and executed tools appear here.</p></div></article></div>
+    </section>
+    <section id="evidence" class="page" hidden>
+      <div class="page-head"><div><h1>Technical evidence</h1><p>Frozen benchmarks and local verification for ComplaintIQ.</p></div></div>
+      <div class="evidence-grid">
+        <article class="panel workspace-panel wide"><h2>Model comparison</h2><p>Historical July holdout · 9,250 eligible narratives</p><div class="scroll"><table><thead><tr><th scope="col">Model</th><th scope="col">Macro-F1</th><th scope="col">Accuracy</th><th scope="col">Artifact</th></tr></thead><tbody><tr><th scope="row">Balanced TF-IDF logistic regression <span class="tag">Serving default</span></th><td>72.04%</td><td>81.02%</td><td>7.25 MB</td></tr><tr><th scope="row">Balanced linear SVM</th><td>71.82%</td><td>81.09%</td><td>6.81 MB</td></tr><tr><th scope="row">DistilBERT</th><td>71.62%</td><td>80.11%</td><td>268.82 MB</td></tr></tbody></table></div><p>The paired uncertainty intervals did not establish a clear winner. Logistic regression was selected for its compact CPU serving profile and calibrated output.</p></article>
+        <article class="panel workspace-panel"><h2>Calibration &amp; review</h2><dl class="fact-list"><div><dt>Accuracy on accepted predictions</dt><dd>87.86%</dd></div><div><dt>Holdout coverage</dt><dd>80.56%</dd></div><div><dt>Holdout calibration error (ECE)</dt><dd>3.46%</dd></div></dl><p>Temperature and review threshold were fitted on June data. MLflow tracked local experiments, model artifacts and frozen evaluation results.</p></article>
+        <article class="panel workspace-panel"><h2>Agent verification</h2><dl class="fact-list"><div><dt>Original evaluation</dt><dd>7 / 13</dd></div><div><dt>After plan verification</dt><dd>13 / 13</dd></div><div><dt>Independent synthetic set</dt><dd>10 / 10</dd></div></dl><p>Local Qwen3 plans through LangGraph. A deterministic verifier checks scope and typed arguments before read-only tools run. TF-IDF retrieval returns cited project and CFPB evidence. Native and MCP STDIO tool paths are available.</p></article>
+        <article class="panel workspace-panel"><h2>Monitoring</h2><p><strong>Historical:</strong> None of nine June-to-July drift checks crossed the configured watch thresholds.</p><p><strong>Simulated:</strong> Controlled workloads triggered review-rate, prediction drift, and API and tool failure alerts.</p><p><strong>Runtime:</strong> Optional bounded counters record operational aggregates. Live diagnostics require explicit local configuration.</p></article>
+        <article class="panel workspace-panel"><h2>Dataset provenance</h2><p>The full local dashboard uses the verified metadata-only May–July 2026 CFPB archive snapshot. Model validation covers a separately selected set of eligible published narratives.</p><p>Timeliness records response timing. Complaint counts do not establish verified misconduct, prevalence, or population-adjusted risk.</p><a href="https://www.consumerfinance.gov/data-research/consumer-complaints/" target="_blank" rel="noopener noreferrer">CFPB source documentation ↗</a></article>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

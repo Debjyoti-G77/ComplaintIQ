@@ -1,0 +1,81 @@
+name: Offline checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPLAINTIQ_PROFILE: local
+      COMPLAINTIQ_ASSISTANT_ENABLED: '0'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      LANGSMITH_TRACING: 'false'
+      OTEL_SDK_DISABLED: 'true'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Release hygiene and syntax
+        run: |
+          python scripts/release_audit.py --tracked
+          git diff --check
+          python -m compileall -q complaintiq tests scripts
+          for asset in complaintiq/web/assets/*.js; do node --input-type=module --check < "$asset"; done
+      - name: Install test dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-agent.txt -r requirements-mcp.txt -r requirements-parquet.txt
+          python -m pip check
+      - name: Offline tests
+        run: python -m unittest discover -s tests -v
+      - name: Build public image and smoke-test without private artifacts
+        run: |
+          docker build --target public -t complaintiq-ci .
+          cid=$(docker run -d --network none --memory 512m complaintiq-ci)
+          trap 'docker rm -f "$cid" >/dev/null' EXIT
+          for i in $(seq 1 20); do
+            if docker exec "$cid" python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=2).close()"; then break; fi
+            sleep 1
+          done
+          docker exec -i "$cid" python - <<'PY'
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          with urlopen("http://127.0.0.1:8000/health", timeout=2) as response:
+              assert response.status == 200
+          with urlopen("http://127.0.0.1:8000/v1/ui/config", timeout=2) as response:
+              import json
+              config = json.load(response)
+              assert config["profile"] == "public" and config["states"] == []
+          try:
+              urlopen("http://127.0.0.1:8000/ready", timeout=2)
+          except HTTPError as error:
+              assert error.code == 503
+          else:
+              raise SystemExit("Public profile must need an approved aggregate artifact")
+          PY
+          demo=$(docker run -d --network none --memory 512m --env COMPLAINTIQ_PROFILE=demo complaintiq-ci)
+          trap 'docker rm -f "$cid" "$demo" >/dev/null' EXIT
+          ready=false
+          for i in $(seq 1 20); do
+            if docker exec "$demo" python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/ready',timeout=2).close()"; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          docker exec "$demo" python -c "import json; from urllib.request import urlopen; assert json.load(urlopen('http://127.0.0.1:8000/v1/analytics/kpis?state=CA', timeout=2))['complaint_count'] == 74"
