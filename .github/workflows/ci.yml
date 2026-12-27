@@ -44,7 +44,7 @@ jobs:
       - name: Build public image and smoke-test without private artifacts
         run: |
           docker build --target public -t complaintiq-ci .
-          cid=$(docker run -d --network none --memory 512m complaintiq-ci)
+          cid=$(docker run -d --network none --memory 512m -e COMPLAINTIQ_AGGREGATE_MANIFEST=/artifacts/missing.json complaintiq-ci)
           trap 'docker rm -f "$cid" >/dev/null' EXIT
           for i in $(seq 1 20); do
             if docker exec "$cid" python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=2).close()"; then break; fi
@@ -79,3 +79,5 @@ jobs:
           done
           test "$ready" = true
           docker exec "$demo" python -c "import json; from urllib.request import urlopen; assert json.load(urlopen('http://127.0.0.1:8000/v1/analytics/kpis?state=CA', timeout=2))['complaint_count'] == 74"
+      - name: Verify approved aggregate at 512 MiB
+        run: python scripts/smoke_public.py complaintiq-ci

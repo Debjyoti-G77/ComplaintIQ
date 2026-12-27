@@ -1,12 +1,15 @@
 """Bounded release inventory scanner. Reports filenames and never matched secrets."""
 
 import argparse
+import hashlib
 import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ".github/release-files.txt"
+PUBLIC_AGGREGATE = "public-data/aggregate.json"
+PUBLIC_SHA256 = "40078113ee06224287e73572ea3b20efac208802c891b0f037dc84e9188d5499"
 ROOT_FILES = {"README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "Dockerfile", ".dockerignore", ".gitignore", ".gitattributes"}
 AREAS = {"complaintiq": {".py", ".html", ".js", ".css"}, "tests": {".py"}, "scripts": {".py"},
          "sql": {".sql"}, "docs": {".md", ".json"}, ".github": {".yml", ".yaml"}}
@@ -20,7 +23,7 @@ PROJECT_IDENTIFIER = re.compile(rb"\b[a-z]+-set-[0-9]{6}\b")
 
 
 def allowed(relative):
-    if relative.as_posix() == INVENTORY:
+    if relative.as_posix() in {INVENTORY, PUBLIC_AGGREGATE}:
         return True
     parts = relative.parts
     if len(parts) == 1:
@@ -63,6 +66,11 @@ def main():
             data = subprocess.check_output(["git", "show", f":{relative.as_posix()}"], cwd=ROOT)
         else:
             data = path.read_bytes()
+        if relative.as_posix() == PUBLIC_AGGREGATE and (
+            len(data) != 4362 or hashlib.sha256(data).hexdigest() != PUBLIC_SHA256
+        ):
+            print(f"Blocked unapproved aggregate digest: {relative}")
+            errors += 1
         if len(data) > 1_000_000 or b"\0" in data or any(pattern.search(data) for pattern in SECRETS):
             print(f"Blocked possible binary, secret or oversized file: {relative}")
             errors += 1

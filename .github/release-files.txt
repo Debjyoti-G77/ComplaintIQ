@@ -60,9 +60,11 @@ docs/mcp-client.example.json
 docs/ml-dataset.md
 docs/monitoring.md
 docs/release.md
+docs/render.md
 docs/sandbox-snapshot.md
 docs/transformer-benchmark.md
 LICENSE
+public-data/aggregate.json
 README.md
 requirements-agent.txt
 requirements-analytics.txt
@@ -75,6 +77,7 @@ requirements-public.txt
 requirements-serve.txt
 requirements-transformer.in
 scripts/release_audit.py
+scripts/smoke_public.py
 sql/analytics/00_fact_complaints_daily.sql
 sql/analytics/01_executive_kpis.sql
 sql/analytics/02_daily_trend.sql

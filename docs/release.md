@@ -1,4 +1,4 @@
-﻿# Phase 14B release audit
+# Phase 14B release audit
 
 ## Data disclosure
 
@@ -35,7 +35,7 @@ $env:COMPLAINTIQ_AGGREGATE_MANIFEST = 'output/public-fixed/manifest.json'
 & .\.venv-public\Scripts\python.exe -m uvicorn complaintiq.api:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --no-access-log
 ```
 
-The candidate is `output/public-fixed/aggregate.json` with `manifest.json` in the same directory. Keep both out of Git and supply them through a trusted local mount. SHA-256 checks detect changes relative to the supplied manifest. `/health` reports liveness. `/ready` succeeds only when the fixed public release validates. Classification, assistant and diagnostics are disabled in public mode. See the [API guide](api.md) for native usage. The old aggregate exporter remains available for private reconciliation, but public serving requires the fixed release format.
+The candidate is `output/public-fixed/aggregate.json` with `manifest.json` in the same directory. The original export and its manifest remain ignored. The exact approved aggregate is now committed under public-data/aggregate.json and the Docker build derives its manifest. SHA-256 checks detect changes relative to the supplied manifest. `/health` reports liveness. `/ready` succeeds only when the fixed public release validates. Classification, assistant and diagnostics are disabled in public mode. See the [API guide](api.md) for native usage. The old aggregate exporter remains available for private reconciliation, but public serving requires the fixed release format.
 
 ## Source-only verification
 
@@ -66,7 +66,7 @@ docker run --rm --name complaintiq-public --memory 512m --memory-swap 512m `
   --mount "type=bind,src=$aggregate,dst=/artifacts,readonly" -p 127.0.0.1:8000:8000 complaintiq:public
 ```
 
-In a second terminal, use `Invoke-RestMethod http://127.0.0.1:8000/ready` and query `/v1/analytics/kpis`. The [workflow](../.github/workflows/ci.yml) is configured for a standard Ubuntu runner in public repositories only, with synthetic fixtures, an index scan, an offline container smoke test without a data mount, and no deployment. Its Docker check expects liveness and HTTP 503 readiness until an approved artifact is supplied. [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+In a second terminal, use `Invoke-RestMethod http://127.0.0.1:8000/ready` and query `/v1/analytics/kpis`. The [workflow](../.github/workflows/ci.yml) is configured for a standard Ubuntu runner in public repositories only, with synthetic fixtures, a staged inventory scan, and smoke checks with the embedded aggregate under a 512 MiB limit. A separate negative check overrides the manifest path and expects HTTP 503 readiness. See the [Render handoff](render.md) for the current configuration. [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 
 ## Publish only after explicit approval
 
@@ -81,4 +81,4 @@ $env:GIT_CONFIG_VALUE_0 = (Get-Location).Path.Replace('\', '/')
 1. Review the exact [source allowlist](../.github/release-files.txt) and the staged changes. Run `python scripts/release_audit.py --tracked`, `git diff --cached --check` and `git diff --cached --name-status`. The audit scans Git index blobs and checks ignored paths. It supplements manual review.
 2. After approval, commit the reviewed index with `git commit -m "Prepare initial ComplaintIQ source release"`. Create an empty public GitHub repository only with authorization. Leave billing settings and paid features untouched.
 3. On the existing `main` branch, add the approved URL with `git remote add origin <approved-repository-url>`, then run `git push -u origin main`. Verify the first standard-runner CI result. No dataset, screenshots or trained weights are included in the staged source.
-4. Obtain separate approval to distribute the aggregate or deploy the demo. Confirm the proposed host needs no payment or trial. Validate startup, memory, rate and concurrency limits, and slow-request deadlines within the 512 MB budget before serving traffic. Keep the full local service on loopback.
+4. Obtain separate approval before deploying the demo. Confirm the proposed host needs no payment or trial. Validate startup, memory, rate and concurrency limits, and slow-request deadlines within the 512 MB budget before serving traffic. Keep the full local service on loopback.

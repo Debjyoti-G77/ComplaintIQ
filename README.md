@@ -1,4 +1,4 @@
-﻿# ComplaintIQ
+# ComplaintIQ
 
 Complaint operations teams need to distinguish changes in reported volume, response timeliness and data quality before deciding where to investigate. ComplaintIQ makes those measures explorable, benchmarks complaint routing with a human-review policy, and provides a local assistant that maps supported questions to read-only analytical tools.
 
@@ -40,13 +40,13 @@ flowchart LR
 | BigQuery Sandbox and Power BI | Manually verified metadata-only Sandbox snapshot. Power BI definitions validated and native report rendering observed locally. |
 | Production GCP ingestion | GCS staging, generation-checked checkpoints and partitioned BigQuery MERGE tested with local mocks. This path was never executed in GCP and requires features outside Sandbox. |
 | Models and assistant | Local frozen artifact checks, native inference, local Qwen runs and genuine MCP STDIO calls. General reliability and hosted performance remain unverified. |
-| Docker and CI | Static configuration and synthetic smoke checks prepared. Linux image execution, GitHub Actions and hosted resource limits remain unverified. |
+| Docker and CI | Linux image builds and smoke checks run in GitHub Actions. Render runtime and hosted resource limits still require a deployment check. |
 
 | Profile | Analytics | Model and assistant |
 | --- | --- | --- |
 | Source walkthrough | Invented fixture with real queries and filters | Disabled |
 | Full local | Verified private snapshot with date and category filters | Frozen classifier and optional loopback Ollama or MCP |
-| Public candidate | Fixed full-period KPIs and distributions with monthly trends and regional geography | Disabled. The aggregate requires separate publication approval. |
+| Public analytics | Fixed full-period KPIs and distributions with monthly trends and regional geography | Disabled. The public image includes the approved aggregate. |
 
 ## Frozen routing benchmark
 
@@ -68,6 +68,6 @@ The assistant derives dates, filters, ranking direction and denominators before 
 
 - [Data lineage and historical archives](docs/data-sources.md), [warehouse design](docs/gcp-warehouse.md), and [SQL and Power BI](docs/analytics.md).
 - [Dataset preparation](docs/ml-dataset.md), [classical benchmark](docs/classical-benchmark.md), and [DistilBERT experiment](docs/transformer-benchmark.md).
-- [Local assistant](docs/assistant.md), [MCP](docs/mcp.md), and [release review](docs/release.md).
+- [Local assistant](docs/assistant.md), [MCP](docs/mcp.md), and [release review](docs/release.md), and [Render free-tier handoff](docs/render.md).
 
 Apache 2.0. The CFPB client adapts part of [consumer_complaint_pipeline](https://github.com/MarkPhamm/consumer_complaint_pipeline) at [commit cda7c2d](https://github.com/MarkPhamm/consumer_complaint_pipeline/commit/cda7c2dce43f2c201c6d415c091c1d6abbda05eb). See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,163 @@
+{
+  "totals": {
+    "complaint_count": 1912770,
+    "timely_response_count": 1904324,
+    "untimely_response_count": 8446,
+    "unknown_response_count": 0,
+    "known_response_count": 1912770,
+    "timely_response_rate": 0.9955844142264882
+  },
+  "months": [
+    {
+      "complaint_count": 619940,
+      "timely_response_count": 616702,
+      "untimely_response_count": 3238,
+      "unknown_response_count": 0,
+      "period_start": "2026-05-01"
+    },
+    {
+      "complaint_count": 620794,
+      "timely_response_count": 617655,
+      "untimely_response_count": 3139,
+      "unknown_response_count": 0,
+      "period_start": "2026-06-01"
+    },
+    {
+      "complaint_count": 672036,
+      "timely_response_count": 669967,
+      "untimely_response_count": 2069,
+      "unknown_response_count": 0,
+      "period_start": "2026-07-01"
+    }
+  ],
+  "distributions": {
+    "product": [
+      {
+        "category": "CREDIT_REPORTING",
+        "complaint_count": 1748856,
+        "complaint_share": 0.9143054313900782
+      },
+      {
+        "category": "DEBT_COLLECTION",
+        "complaint_count": 80269,
+        "complaint_share": 0.04196479451267011
+      },
+      {
+        "category": "CREDIT_CARD",
+        "complaint_count": 23399,
+        "complaint_share": 0.012233044223821996
+      },
+      {
+        "category": "CHECKING_SAVINGS",
+        "complaint_count": 22831,
+        "complaint_share": 0.011936092682340272
+      },
+      {
+        "category": "MONEY_TRANSFER",
+        "complaint_count": 9726,
+        "complaint_share": 0.005084772345864898
+      },
+      {
+        "category": "MORTGAGE",
+        "complaint_count": 8814,
+        "complaint_share": 0.004607976913063254
+      },
+      {
+        "category": "VEHICLE_LOAN_LEASE",
+        "complaint_count": 6151,
+        "complaint_share": 0.0032157551613628405
+      },
+      {
+        "category": "STUDENT_LOAN",
+        "complaint_count": 5126,
+        "complaint_share": 0.002679883101470642
+      },
+      {
+        "category": "PERSONAL_PAYDAY_TITLE_ADVANCE",
+        "complaint_count": 4912,
+        "complaint_share": 0.002568003471405344
+      },
+      {
+        "category": "PREPAID_CARD",
+        "complaint_count": 1549,
+        "complaint_share": 0.000809820312949283
+      },
+      {
+        "category": "DEBT_CREDIT_MANAGEMENT",
+        "complaint_count": 1137,
+        "complaint_share": 0.0005944258849731018
+      }
+    ],
+    "state": [
+      {
+        "category": "South",
+        "complaint_count": 1149405,
+        "complaint_share": 0.6009112439028216
+      },
+      {
+        "category": "West",
+        "complaint_count": 273591,
+        "complaint_share": 0.14303392462240624
+      },
+      {
+        "category": "Northeast",
+        "complaint_count": 255845,
+        "complaint_share": 0.13375628015914093
+      },
+      {
+        "category": "Midwest",
+        "complaint_count": 222685,
+        "complaint_share": 0.11642016551911626
+      },
+      {
+        "category": "Other jurisdictions",
+        "complaint_count": 8905,
+        "complaint_share": 0.004655551895941488
+      },
+      {
+        "category": "MISSING",
+        "complaint_count": 2339,
+        "complaint_share": 0.0012228339005735138
+      }
+    ],
+    "submission_channel": [
+      {
+        "category": "WEB",
+        "complaint_count": 1903444,
+        "complaint_share": 0.9951243484579955
+      },
+      {
+        "category": "PHONE",
+        "complaint_count": 4536,
+        "complaint_share": 0.002371429915776596
+      },
+      {
+        "category": "REFERRAL",
+        "complaint_count": 3337,
+        "complaint_share": 0.001744590306205137
+      },
+      {
+        "category": "POSTAL_MAIL",
+        "complaint_count": 1453,
+        "complaint_share": 0.0007596313200227942
+      }
+    ]
+  },
+  "quality": {
+    "source_row_count": 1912770,
+    "distinct_complaint_id_count": 1912770,
+    "duplicate_complaint_id_count": 0,
+    "missing_complaint_id_count": 0,
+    "invalid_complaint_id_count": 0,
+    "missing_product_count": 0,
+    "missing_state_count": 2339,
+    "missing_submission_channel_count": 0,
+    "timely_response_count": 1904324,
+    "untimely_response_count": 8446,
+    "unknown_response_count": 0,
+    "first_receipt_date": "2026-05-01",
+    "last_receipt_date": "2026-07-31",
+    "observed_receipt_day_count": 92,
+    "snapshot_missing_receipt_date_count": 0
+  }
+}

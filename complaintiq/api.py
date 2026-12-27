@@ -68,11 +68,15 @@ def error(status: int, code: str, message: str) -> JSONResponse:
 
 
 class BodyLimit:
-    def __init__(self, app, analytics_only=False):
+    def __init__(self, app, analytics_only=False, public=False):
         self.app = app
         self.analytics_only = analytics_only
+        self.public = public
 
     async def __call__(self, scope, receive, send):
+        if self.public and scope["type"] == "http" and len(scope.get("query_string", b"")) > 2048:
+            await error(414, "query_too_long", "Query string exceeds 2048 bytes")(scope, receive, send)
+            return
         if (scope["type"] != "http" or scope["path"] not in {"/v1/classify", "/v1/assistant/query"}
                 or scope["method"] != "POST"):
             await self.app(scope, receive, send)
@@ -166,7 +170,7 @@ def create_app(*, model_loader=None, analytics_loader=None, assistant_factory=No
 
     api = FastAPI(title="ComplaintIQ", version=API_VERSION, lifespan=lifespan, docs_url=None, redoc_url=None,
                   responses={422: {"model": Error}, 503: {"model": Error}})
-    api.add_middleware(BodyLimit, analytics_only=analytics_only)
+    api.add_middleware(BodyLimit, analytics_only=analytics_only, public=public)
     if observer is None and os.getenv("COMPLAINTIQ_OBSERVABILITY") == "1":
         observer = Observer(log_events=os.getenv("COMPLAINTIQ_OBSERVABILITY_LOG") == "1")
     if observer is not None:

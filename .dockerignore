@@ -12,3 +12,5 @@
 !sql/
 !sql/analytics/
 !sql/analytics/*.sql
+!public-data/
+!public-data/aggregate.json
