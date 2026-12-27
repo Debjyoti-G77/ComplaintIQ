@@ -1,5 +1,20 @@
 # Render handoff
 
+## Hosted verification
+
+The [public service](https://complaintiq-ro57.onrender.com/) passed a bounded smoke check. The first observed GET of the overview returned HTTP 200 in 0.629 s. The idle state before this request was unknown, so this is an observed response time rather than a measured cold start.
+
+| Check | Observed |
+| --- | --- |
+| Health and readiness | Both HTTP 200. Analytics ready, inference disabled. |
+| Executive KPIs | 1,912,770 complaints, 1,904,324 timely responses, 8,446 untimely responses, 0 unknown statuses, 99.56% timely among known statuses, and 2,339 records missing state. |
+| Monthly counts | May 619,940, June 620,794, July 672,036. |
+| Fixed distributions | 11 products, 6 geographic groups, and 4 channels. Each distribution reconciled to 1,912,770. |
+| Restricted routes | State filter and daily trend returned HTTP 422. Classifier and assistant returned HTTP 503. |
+| Browser | Headless Edge rendered the Overview and Technical Evidence at desktop and 390 px mobile widths. No horizontal page overflow at mobile width. |
+
+The [Linux container check](https://github.com/Debjyoti-G77/ComplaintIQ/actions/runs/52107708212) separately observed 1.43 s to readiness, 56.14 MiB peak including the probe, and 24 successful requests with up to six in flight under a 512 MiB limit. It confirmed a clean shutdown with no OOM. These are CI measurements. The hosted check measured individual HTTP responses only. On Render Free, a request after inactivity can take roughly 50 seconds or more as the service wakes.
+
 This handoff is for a public portfolio demo. The public Docker target embeds exactly the approved 4,362-byte `public-data/aggregate.json`, SHA-256 `40078113ee06224287e73572ea3b20efac208802c891b0f037dc84e9188d5499`. The build generates its verification manifest and checks both disclosure schema and KPI reconciliation. The release contains fixed May–July 2026 aggregates derived from the verified CFPB metadata-only snapshot. It exposes monthly trends and separate full-period product, Census region and submission-channel distributions. It excludes row identifiers and text, daily cells, and joint breakdowns. [Disclosure review](release.md)
 
 ## Manual deployment settings
